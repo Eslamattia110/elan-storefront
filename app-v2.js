@@ -148,7 +148,8 @@
     var choices = SECTIONS.map(function (sec) {
       var label = sec.id === "women" ? "حريمي" : (sec.id === "women-shoes" ? "أحذية حريمي" : (sec.arShort || sec.ar));
       var model = sec.gate || sec.looks[0].model;
-      return '<a class="choice" href="#/' + sec.id + '" aria-label="' + esc(label) + '">' +
+      var mod = sec.kind === "shoes" ? " choice--product" : "";
+      return '<a class="choice' + mod + '" href="#/' + sec.id + '" aria-label="' + esc(label) + '">' +
         '<img class="choice__image" src="' + model + '" alt="" draggable="false">' +
         '<span class="choice__label" dir="rtl">' + esc(label) + '</span>' +
       '</a>';
@@ -171,7 +172,67 @@
       '</div>';
   }
 
+  /* ---------------- shoes (product only, no models) ---------------- */
+  function renderShoeSection(sec) {
+    document.body.classList.remove("is-home");
+    paintChrome(sec.id);
+    var chosen = {};
+    var sizes = {};
+    sec.looks.forEach(function (l) {
+      var it = ITEMS[l.pins[0].item];
+      sizes[it.name] = it.sizes[0];
+    });
+
+    var cards = sec.looks.map(function (l) {
+      var id = l.pins[0].item, it = ITEMS[id];
+      if (!sizes[id]) sizes[id] = it.sizes[0];
+      var chips = it.sizes.map(function (size) {
+        return '<button class="size" data-shoe="' + id + '" data-size="' + size + '"' + (sizes[id] === size ? ' aria-pressed="true"' : '') + '>' + size + '</button>';
+      }).join("");
+      return '<article class="shoe" data-shoe-card="' + id + '">' +
+        '<div class="shoe__media"><img src="' + it.img + '" alt="' + esc(it.name) + '" draggable="false"></div>' +
+        '<div class="shoe__body">' +
+          '<p class="shoe__meta">' + esc(it.color) + ' · ' + esc(it.material) + '</p>' +
+          '<h2 class="shoe__name">' + esc(it.name) + '</h2>' +
+          '<p class="shoe__ar" dir="rtl">' + esc(it.ar) + '</p>' +
+          '<p class="shoe__note">' + esc(l.note) + '</p>' +
+          '<p class="shoe__price">' + money(it.price) + '</p>' +
+          '<p class="shoe__sizeLabel">EU sizes</p>' +
+          '<div class="sizes">' + chips + '</div>' +
+          '<button class="shoe__add" data-add-shoe="' + id + '">Add to bag</button>' +
+        '</div></article>';
+    }).join("");
+
+    app.innerHTML =
+      '<section class="section-head">' +
+        '<h1>Dress the whole story.</h1>' +
+        '<p class="lede"><span class="section-label" dir="rtl">' + esc(sec.arShort || sec.ar) + '</span> · ' + sec.looks.length + ' pairs · Pick a size, add it to the bag.</p>' +
+      '</section>' +
+      '<section class="shoes" aria-label="' + esc(sec.title) + '">' + cards + '</section>' +
+      '<section class="shoe-foot"><p>Free delivery from ' + money(CONFIG.freeDeliveryFrom) + ' · 30-day returns · Cash on delivery</p></section>';
+
+    $$("[data-shoe]", app).forEach(function (b) {
+      b.addEventListener("click", function () {
+        var id = b.getAttribute("data-shoe");
+        sizes[id] = b.getAttribute("data-size");
+        $$('[data-shoe="' + id + '"]', app).forEach(function (x) {
+          var on = x === b;
+          x.classList.toggle("is-on", on);
+          if (on) x.setAttribute("aria-pressed", "true"); else x.removeAttribute("aria-pressed");
+        });
+      });
+    });
+    $$("[data-add-shoe]", app).forEach(function (b) {
+      b.addEventListener("click", function () {
+        var id = b.getAttribute("data-add-shoe");
+        addToBag(id, sizes[id]);
+      });
+    });
+    window.scrollTo(0, 0);
+  }
+
   function renderSection(sec) {
+    if (sec.kind === "shoes") { renderShoeSection(sec); return; }
     document.body.classList.remove("is-home");
     paintChrome(sec.id);
     var items = uniqueItems(sec);
