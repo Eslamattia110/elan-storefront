@@ -147,7 +147,7 @@
     var gates = SECTIONS.map(function (s, i) {
       var model = s.gate || s.looks[0].model;
       var label = s.arShort || s.ar || s.title;
-      return '<a class="gate" data-i="' + i + '" href="#/' + s.id + '">' +
+      return '<a class="gate" data-i="' + i + '" href="#/' + s.id + '" draggable="false">' +
         '<img class="gate__model" src="' + model + '" alt="' + esc(s.title) + '" draggable="false">' +
         '<span class="gate__go" aria-hidden="true">↗</span>' +
         '<span class="gate__tag"><b>' + esc(label) + '</b><i>' + esc(s.title) + ' · ' + s.looks.length + ' looks · ' + uniqueItems(s).length + ' pieces</i></span>' +
@@ -327,6 +327,7 @@
     stage.addEventListener("pointercancel", endDrag);
 
     cards.forEach(function (c, i) {
+      c.addEventListener("dragstart", function (e) { e.preventDefault(); });
       c.addEventListener("click", function (e) {
         if (moved) { e.preventDefault(); e.stopPropagation(); return; }
         if (opts.onTap) { e.preventDefault(); opts.onTap(i); }
