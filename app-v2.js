@@ -265,6 +265,7 @@
     var cards = $$("[data-i]", track);
     var n = cards.length;
     var idx = 0, offset = 0, dragging = false, moved = false, startX = 0, startOffset = 0;
+    var downCard = null, tapHandled = false;
 
     function centerFor(i) {
       var vw = stage.clientWidth;
@@ -306,7 +307,8 @@
 
     stage.addEventListener("pointerdown", function (e) {
       if (e.target.closest(".pin")) return;
-      dragging = true; moved = false;
+      dragging = true; moved = false; tapHandled = false;
+      downCard = e.target.closest("[data-i]");
       startX = e.clientX; startOffset = offset;
       stage.classList.add("is-drag");
       try { stage.setPointerCapture(e.pointerId); } catch (err) {}
@@ -322,6 +324,12 @@
       dragging = false;
       stage.classList.remove("is-drag");
       select(nearest(offset));
+      if (!moved && downCard) {
+        var ci = parseInt(downCard.getAttribute("data-i"), 10);
+        tapHandled = true;
+        if (opts.onTap) opts.onTap(ci); else select(ci);
+      }
+      downCard = null;
     }
     stage.addEventListener("pointerup", endDrag);
     stage.addEventListener("pointercancel", endDrag);
@@ -329,6 +337,7 @@
     cards.forEach(function (c, i) {
       c.addEventListener("dragstart", function (e) { e.preventDefault(); });
       c.addEventListener("click", function (e) {
+        if (tapHandled) { tapHandled = false; e.preventDefault(); return; }
         if (moved) { e.preventDefault(); e.stopPropagation(); return; }
         if (opts.onTap) { e.preventDefault(); opts.onTap(i); }
         else select(i);
