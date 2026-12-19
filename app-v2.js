@@ -144,13 +144,13 @@
   /* ---------------- home ---------------- */
   function renderHome() {
     paintChrome(null);
-    var cards = SECTIONS.map(function (s, i) {
-      var look = s.looks[i % s.looks.length];
-      return '<a class="cat" href="#/' + s.id + '">' +
-        '<span class="cat__go">↗</span>' +
-        '<span class="cat__img"><img src="' + look.model + '" alt="' + esc(s.title) + '"></span>' +
-        '<span class="cat__txt"><h2>' + esc(s.title) + ' <span>' + esc(s.ar) + '</span></h2>' +
-        '<p>' + s.looks.length + ' looks · ' + uniqueItems(s).length + ' pieces</p></span>' +
+    var gates = SECTIONS.map(function (s, i) {
+      var model = s.gate || s.looks[0].model;
+      var label = s.arShort || s.ar || s.title;
+      return '<a class="gate" data-i="' + i + '" href="#/' + s.id + '">' +
+        '<img class="gate__model" src="' + model + '" alt="' + esc(s.title) + '" draggable="false">' +
+        '<span class="gate__go" aria-hidden="true">↗</span>' +
+        '<span class="gate__tag"><b>' + esc(label) + '</b><i>' + esc(s.title) + ' · ' + s.looks.length + ' looks · ' + uniqueItems(s).length + ' pieces</i></span>' +
         '</a>';
     }).join("");
 
@@ -158,18 +158,25 @@
       '<section class="home-hero">' +
         '<p class="eyebrow">Fall / Winter 26 · القاهرة</p>' +
         '<h1>Dress the <em>whole</em> story.</h1>' +
-        '<p class="lede">أربع أقسام، وكل قسم رول كامل. اسحب الاستيج، دوس على الرقم اللي على الموديل، وشوف القطعة وسعرها ومقاساتها. اختار اللوك كله وخد ١٥٪.</p>' +
+        '<p class="lede lede--ar" dir="rtl">أربع أقسام على رول واحد: اسحب الموديلات يمين وشمال، ودوس على الكارت يفتحلك القسم كله — لوكات، قطع، أسعار ومقاسات.</p>' +
       '</section>' +
-      '<section class="cats" aria-label="Sections">' + cards + '</section>' +
-      '<section class="how">' +
-        '<h2>Three taps from look to bag.</h2>' +
-        '<div class="how-grid">' +
-          '<div class="how-step"><span>01</span><h3>Pick a section</h3><p>رجالي، نسائي، أحذية رجالي، أحذية نسائي. كل قسم له رول لوحده.</p></div>' +
-          '<div class="how-step"><span>02</span><h3>Walk the runway</h3><p>اسحب الاستيج يمين وشمال. الرقم على الموديل بيفتح القطعة: اللون، الخامة، السعر، والمقاسات.</p></div>' +
-          '<div class="how-step"><span>03</span><h3>Build your bag</h3><p>ضيف القطعة أو اللوك كله — اللوك الكامل عليه ١٥٪، والأوردر بيوصلك على واتساب.</p></div>' +
+      '<section class="home-stage" aria-label="The four sections">' +
+        '<div class="stage" id="stage">' +
+          '<div class="stage__track" id="track">' + gates + '</div>' +
+          '<div class="stage__foot"><span>← Drag to walk →</span>' +
+            '<div class="stage__dots" id="dots">' + SECTIONS.map(function (_, i) { return '<i class="' + (i === 0 ? "is-on" : "") + '"></i>'; }).join("") + '</div>' +
+            '<span>Tap a card to open</span></div>' +
         '</div>' +
       '</section>';
-    window.scrollTo({ top: 0, behavior: "instant" in window ? "instant" : "auto" });
+
+    initRunway($("#stage"), {
+      onSelect: function (i) {
+        $$("#dots i").forEach(function (d, k) { d.classList.toggle("is-on", k === i); });
+      },
+      onTap: function (i) { location.hash = "#/" + SECTIONS[i].id; }
+    });
+
+    window.scrollTo(0, 0);
   }
 
   /* ---------------- section ---------------- */
@@ -236,7 +243,7 @@
 
   function focusItem(sec, itemId) {
     var i = findLookWithItem(sec, itemId);
-    selectLook(sec, i);
+    if (stageState) stageState.select(i);
     var pj = sec.looks[i].pins.findIndex(function (p) { return p.item === itemId; });
     if (pj >= 0) flashPiece(pj);
     var panel = $("#panel");
@@ -251,12 +258,12 @@
     setTimeout(function () { el.classList.remove("is-flash"); }, 1400);
   }
 
-  /* ---------------- stage ---------------- */
-  function initStage(sec) {
-    var stage = $("#stage"), track = $("#track");
-    var cards = $$(".look", track);
+  /* ---------------- runway (shared by home + section pages) ---------------- */
+  function initRunway(stage, opts) {
+    opts = opts || {};
+    var track = $(".stage__track", stage);
+    var cards = $$("[data-i]", track);
     var n = cards.length;
-    var sizes = {};
     var idx = 0, offset = 0, dragging = false, moved = false, startX = 0, startOffset = 0;
 
     function centerFor(i) {
@@ -294,10 +301,8 @@
     function select(i) {
       idx = Math.max(0, Math.min(n - 1, i));
       apply(centerFor(idx), true);
-      $$("#dots i").forEach(function (d, k) { d.classList.toggle("is-on", k === idx); });
-      renderPanel(sec, idx, sizes);
+      if (opts.onSelect) opts.onSelect(idx);
     }
-    stageState = { select: select };
 
     stage.addEventListener("pointerdown", function (e) {
       if (e.target.closest(".pin")) return;
@@ -322,13 +327,10 @@
     stage.addEventListener("pointercancel", endDrag);
 
     cards.forEach(function (c, i) {
-      c.addEventListener("click", function () { if (!moved) select(i); });
-    });
-    $$(".pin", stage).forEach(function (p) {
-      p.addEventListener("click", function (e) {
-        e.stopPropagation();
-        select(parseInt(p.getAttribute("data-look"), 10));
-        flashPiece(parseInt(p.getAttribute("data-piece"), 10));
+      c.addEventListener("click", function (e) {
+        if (moved) { e.preventDefault(); e.stopPropagation(); return; }
+        if (opts.onTap) { e.preventDefault(); opts.onTap(i); }
+        else select(i);
       });
     });
 
@@ -336,6 +338,26 @@
 
     apply(centerFor(0), false);
     select(0);
+    return { select: select, apply: apply, index: function () { return idx; } };
+  }
+
+  function initStage(sec) {
+    var stage = $("#stage");
+    var sizes = {};
+    var rw = initRunway(stage, {
+      onSelect: function (i) {
+        $$("#dots i").forEach(function (d, k) { d.classList.toggle("is-on", k === i); });
+        renderPanel(sec, i, sizes);
+      }
+    });
+    stageState = rw;
+    $$(".pin", stage).forEach(function (p) {
+      p.addEventListener("click", function (e) {
+        e.stopPropagation();
+        rw.select(parseInt(p.getAttribute("data-look"), 10));
+        flashPiece(parseInt(p.getAttribute("data-piece"), 10));
+      });
+    });
   }
 
   /* ---------------- panel ---------------- */

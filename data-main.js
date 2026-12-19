@@ -19,6 +19,8 @@
 
    ٤) الأقسام الأربعة: في آخر الملف في SECTIONS.
       زوّد لوك جديد = انسخ أي لوك وعدّل.
+      arShort = الاسم اللي يظهر على كارت القسم في الصفحة الرئيسية.
+      gate = صورة الموديل اللي تظهر على كارت القسم في الرول.
 
    ٥) رقم الواتساب اللي الأوردرات تروح عليه: CONFIG.whatsapp
       (اكتبه بكود الدولة من غير + ، مثال: 201003383081)
@@ -66,6 +68,8 @@ window.SECTIONS = [
     id: "men",
     title: "Men",
     ar: "ملابس رجالي",
+    arShort: "رجالي",
+    gate: "model-01.webp",
     kind: "clothing",
     blurb: "Tailoring, linen and street — six pieces deep on every look.",
     looks: [
@@ -111,6 +115,8 @@ window.SECTIONS = [
     id: "women",
     title: "Women",
     ar: "ملابس نسائي",
+    arShort: "نسائي",
+    gate: "model-06.webp",
     kind: "clothing",
     blurb: "Satin, tailoring and sunset tones — styled from first layer to last step.",
     looks: [
@@ -156,6 +162,8 @@ window.SECTIONS = [
     id: "men-shoes",
     title: "Men's Shoes",
     ar: "أحذية رجالي",
+    arShort: "أحذية رجالي",
+    gate: "model-04.webp",
     kind: "shoes",
     blurb: "Four pairs that carry a whole wardrobe. Tap one to see sizes.",
     looks: [
@@ -169,6 +177,8 @@ window.SECTIONS = [
     id: "women-shoes",
     title: "Women's Shoes",
     ar: "أحذية نسائي",
+    arShort: "أحذية نسائي",
+    gate: "model-03.webp",
     kind: "shoes",
     blurb: "Heels, boots and everyday flats — the last step of every look.",
     looks: [
