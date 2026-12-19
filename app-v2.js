@@ -141,7 +141,8 @@
         '<span class="choice__label" dir="rtl">' + esc(label) + '</span>' +
       '</a>';
     }).join("");
-    app.innerHTML = '<section class="choices" aria-label="Choose a section">' + choices + '</section>';
+    app.innerHTML = '<section class="choices" aria-label="Choose a section">' + choices + '</section>' +
+      '<p class="preview-note" dir="rtl">نسخة تجريبية · المنتجات والأسعار اللي هنا نماذج · الطلبات مش مفتوحة لسه</p>';
     window.scrollTo(0, 0);
   }
 
