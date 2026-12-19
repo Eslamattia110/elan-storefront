@@ -163,9 +163,9 @@
       '<section class="home-stage" aria-label="The four sections">' +
         '<div class="stage" id="stage">' +
           '<div class="stage__track" id="track">' + gates + '</div>' +
-          '<div class="stage__foot"><span>← Drag to walk →</span>' +
+          '<div class="stage__foot"><span>← Drag →</span>' +
             '<div class="stage__dots" id="dots">' + SECTIONS.map(function (_, i) { return '<i class="' + (i === 0 ? "is-on" : "") + '"></i>'; }).join("") + '</div>' +
-            '<span>Tap a card to open</span></div>' +
+            '<span>Tap to open</span></div>' +
         '</div>' +
       '</section>';
 
