@@ -94,7 +94,7 @@
       '<div class="tot"><span>Total</span><span>' + money(t.total) + '</span></div>' +
       '</div>' +
       '<p class="bag-note">' + (t.total >= CONFIG.freeDeliveryFrom ? "Free delivery on this order." : "Delivery is free from " + money(CONFIG.freeDeliveryFrom) + ".") + ' ' + esc(CONFIG.previewNote) + '</p>' +
-      '<button class="btn btn--solid" id="send-order" type="button" aria-disabled="true" style="margin-top:14px;opacity:.55;cursor:default">' + esc(CONFIG.previewButton) + '</button>';
+      '<button class="btn btn--solid" id="send-order" type="button" style="margin-top:14px">' + esc(CONFIG.previewButton) + '</button>';
     body.innerHTML = html;
     $("#send-order").addEventListener("click", sendOrder);
     $$("[data-remove]", body).forEach(function (b) {
@@ -102,7 +102,30 @@
     });
   }
   function sendOrder() {
-    toast(CONFIG.previewNote);
+    if (!bag.length) { toast("Your bag is empty."); return; }
+    if (!CONFIG.whatsapp) { toast("WhatsApp order contact is not configured."); return; }
+    var pieces = bag.map(function (b) {
+      var it = ITEMS[b.item];
+      return "- " + it.name + " (" + it.ar + "), size " + b.size + ", quantity " + b.qty + ": " + money(it.price * b.qty);
+    });
+    var totals = bagTotals();
+    var nl = String.fromCharCode(10);
+    var message = [
+      CONFIG.brand + " order",
+      "",
+      "Pieces:",
+      pieces.join(nl),
+      "",
+      "Subtotal: " + money(totals.subtotal),
+      "Complete-look discount (" + CONFIG.setDiscountPct + "%): - " + money(totals.discount),
+      "Total: " + money(totals.total),
+      "",
+      "Name:",
+      "Address:",
+      "Phone:"
+    ].join(nl);
+    var url = "https://wa.me/" + encodeURIComponent(CONFIG.whatsapp) + "?text=" + encodeURIComponent(message);
+    window.open(url, "_blank", "noopener,noreferrer");
   }
   $("#open-bag").addEventListener("click", function () {
     renderBag();
@@ -124,7 +147,7 @@
       return '<a href="#/' + s.id + '">' + esc(s.title) + ' — ' + esc(s.ar) + '</a>';
     }).join("");
     var fw = $("#foot-wa");
-    if (fw) { fw.removeAttribute("href"); fw.textContent = CONFIG.previewButton; }
+    if (fw) fw.innerHTML = '<a href="https://wa.me/' + encodeURIComponent(CONFIG.whatsapp) + '" target="_blank" rel="noopener">WhatsApp us</a>';
     paintCount();
   }
 
@@ -141,7 +164,7 @@
         '<span class="choice__label" dir="rtl">' + esc(label) + '</span>' +
       '</a>';
     }).join("");
-    app.innerHTML = '<p class="preview-note" dir="rtl">نسخة تجريبية · المنتجات والأسعار اللي هنا نماذج · الطلبات مش مفتوحة لسه</p>' +
+    app.innerHTML = '<p class="preview-note" dir="rtl">نسخة تجريبية · المنتجات والأسعار المعروضة نماذج</p>' +
       '<section class="choices" aria-label="Choose a section">' + choices + '</section>';
     window.scrollTo(0, 0);
   }

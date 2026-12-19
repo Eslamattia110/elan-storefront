@@ -30,9 +30,9 @@ window.CONFIG = {
   brand: "Eslam & Ahmed",
   brandAr: "Eslam & Ahmed",
   currency: "EGP",
-  whatsapp: "",
-  previewNote: "This is a preview store: orders are not being taken yet, and the products and prices here are samples.",
-  previewButton: "Preview store — orders not open yet",
+  whatsapp: "201003383081",
+  previewNote: "Products and prices shown are samples.",
+  previewButton: "Send the order on WhatsApp",
   setDiscountPct: 15,
   freeDeliveryFrom: 1000,
   announcement: "Preview store · products and prices are samples · Complete a look and save 15%"
