@@ -1,4 +1,4 @@
-# ELAN — storefront preview
+# Eslam & Ahmed — storefront preview
 
 Four runways: men's clothing, women's clothing, men's shoes, women's shoes.
 Plain HTML/CSS/JS, no build step, no framework.

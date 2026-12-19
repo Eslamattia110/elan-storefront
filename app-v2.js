@@ -1,4 +1,4 @@
-/* ÉLAN — app.js */
+/* Eslam & Ahmed — app.js */
 (function () {
   "use strict";
 
@@ -143,39 +143,17 @@
 
   /* ---------------- home ---------------- */
   function renderHome() {
+    document.body.classList.add("is-home");
     paintChrome(null);
-    var gates = SECTIONS.map(function (s, i) {
-      var model = s.gate || s.looks[0].model;
-      var label = s.arShort || s.ar || s.title;
-      return '<a class="gate" data-i="' + i + '" href="#/' + s.id + '" draggable="false">' +
-        '<img class="gate__model" src="' + model + '" alt="' + esc(s.title) + '" draggable="false">' +
-        '<span class="gate__go" aria-hidden="true">↗</span>' +
-        '<span class="gate__tag"><b>' + esc(label) + '</b><i>' + esc(s.title) + ' · ' + s.looks.length + ' looks · ' + uniqueItems(s).length + ' pieces</i></span>' +
-        '</a>';
+    var choices = SECTIONS.map(function (sec) {
+      var label = sec.id === "women" ? "حريمي" : (sec.id === "women-shoes" ? "أحذية حريمي" : (sec.arShort || sec.ar));
+      var model = sec.gate || sec.looks[0].model;
+      return '<a class="choice" href="#/' + sec.id + '" aria-label="' + esc(label) + '">' +
+        '<img class="choice__image" src="' + model + '" alt="" draggable="false">' +
+        '<span class="choice__label" dir="rtl">' + esc(label) + '</span>' +
+      '</a>';
     }).join("");
-
-    app.innerHTML =
-      '<section class="home-hero">' +
-        '<p class="eyebrow">Fall / Winter 26 · القاهرة</p>' +
-        '<h1>Dress the <em>whole</em> story.</h1>' +
-        '<p class="lede lede--ar" dir="rtl">أربع أقسام على رول واحد: اسحب الموديلات يمين وشمال، ودوس على الكارت يفتحلك القسم كله — لوكات، قطع، أسعار ومقاسات.</p>' +
-      '</section>' +
-      '<section class="home-stage" aria-label="The four sections">' +
-        '<div class="stage" id="stage">' +
-          '<div class="stage__track" id="track">' + gates + '</div>' +
-          '<div class="stage__foot"><span>← Drag →</span>' +
-            '<div class="stage__dots" id="dots">' + SECTIONS.map(function (_, i) { return '<i class="' + (i === 0 ? "is-on" : "") + '"></i>'; }).join("") + '</div>' +
-            '<span>Tap to open</span></div>' +
-        '</div>' +
-      '</section>';
-
-    initRunway($("#stage"), {
-      onSelect: function (i) {
-        $$("#dots i").forEach(function (d, k) { d.classList.toggle("is-on", k === i); });
-      },
-      onTap: function (i) { location.hash = "#/" + SECTIONS[i].id; }
-    });
-
+    app.innerHTML = '<section class="choices" aria-label="Choose a section">' + choices + '</section>';
     window.scrollTo(0, 0);
   }
 
@@ -194,6 +172,7 @@
   }
 
   function renderSection(sec) {
+    document.body.classList.remove("is-home");
     paintChrome(sec.id);
     var items = uniqueItems(sec);
     var rail = items.map(function (id) {
@@ -210,23 +189,18 @@
 
     app.innerHTML =
       '<section class="section-head">' +
-        '<nav class="crumbs"><a href="#/">Home</a><span>/</span><span>' + esc(sec.title) + '</span></nav>' +
-        '<p class="eyebrow">' + (sec.kind === "clothing" ? "Clothing" : "Shoes") + ' · ' + sec.looks.length + ' looks · ' + items.length + ' pieces</p>' +
-        '<h1>' + esc(sec.title) + ' <span class="ar">' + esc(sec.ar) + '</span></h1>' +
-        '<p class="lede">' + esc(sec.blurb) + '</p>' +
+        '<h1>Dress the whole story.</h1>' +
+        '<p class="lede"><span class="section-label" dir="rtl">' + esc(sec.arShort || sec.ar) + '</span> · ' + sec.looks.length + ' looks · Tap a numbered pin for details.</p>' +
       '</section>' +
-      '<section class="stage-wrap">' +
+      '<section class="stage-wrap" aria-label="' + esc(sec.title) + ' runway">' +
         '<div class="stage" id="stage">' +
           '<div class="stage__track" id="track">' + sec.looks.map(lookCard).join("") + '</div>' +
-          '<div class="stage__foot"><span>← Drag to walk →</span>' +
-            '<div class="stage__dots" id="dots">' + sec.looks.map(function (_, i) { return '<i class="' + (i === 0 ? "is-on" : "") + '"></i>'; }).join("") + '</div>' +
-            '<span>' + sec.looks.length + ' looks</span></div>' +
         '</div>' +
         '<aside class="panel" id="panel" aria-live="polite"></aside>' +
       '</section>' +
-      '<section class="rail"><div class="rail__head"><h2>Every piece in ' + esc(sec.title) + '</h2><p>Hover to spotlight · tap to open</p></div>' +
+      '<section class="rail"><div class="rail__head"><h2>Every piece in ' + esc(sec.title) + '</h2><p>Tap a piece to open its look</p></div>' +
         '<div class="rail__arc" id="rail">' + rail + '</div></section>' +
-      '<section class="gridsec"><div class="gridsec__head"><h2>Shuffle the rail</h2><button class="shuffle" id="shuffle">⤨ Shuffle</button></div>' +
+      '<section class="gridsec"><div class="gridsec__head"><h2>All pieces</h2><button class="shuffle" id="shuffle">⤨ Shuffle</button></div>' +
         '<div class="grid" id="grid">' + grid + '</div></section>';
 
     initStage(sec);
@@ -294,7 +268,7 @@
         var d = (cx - vw / 2) / (vw * 0.6);
         d = Math.max(-1.4, Math.min(1.4, d));
         var ad = Math.abs(d);
-        c.style.transform = "perspective(1500px) rotateY(" + (-d * 14).toFixed(2) + "deg) translateZ(" + (-ad * 60).toFixed(1) + "px) scale(" + (1 - ad * 0.07).toFixed(3) + ")";
+        c.style.transform = "perspective(1500px) rotateY(" + (-d * 14).toFixed(2) + "deg) translateZ(" + (-ad * 60).toFixed(1) + "px) scale(" + (1 - ad * 0.2).toFixed(3) + ")";
         c.style.opacity = (1 - Math.min(ad * 0.3, 0.5)).toFixed(2);
         c.classList.toggle("is-active", i === idx);
       });
@@ -355,12 +329,10 @@
     var stage = $("#stage");
     var sizes = {};
     var rw = initRunway(stage, {
-      onSelect: function (i) {
-        $$("#dots i").forEach(function (d, k) { d.classList.toggle("is-on", k === i); });
-        renderPanel(sec, i, sizes);
-      }
+      onSelect: function (i) { renderPanel(sec, i, sizes); }
     });
     stageState = rw;
+    if (sec.looks.length > 2) rw.select(1);
     $$(".pin", stage).forEach(function (p) {
       p.addEventListener("click", function (e) {
         e.stopPropagation();
@@ -378,8 +350,8 @@
     var rows = l.pins.map(function (p, j) {
       var it = ITEMS[p.item];
       if (!sizes[p.item]) sizes[p.item] = it.sizes[0];
-      var chips = it.sizes.map(function (s) {
-        return '<button class="size' + (sizes[p.item] === s ? " is-on" : "") + '" data-item="' + p.item + '" data-size="' + s + '">' + s + '</button>';
+      var chips = it.sizes.map(function (size) {
+        return '<button class="size' + (sizes[p.item] === size ? " is-on" : "") + '" data-item="' + p.item + '" data-size="' + size + '">' + size + '</button>';
       }).join("");
       return '<li class="piece" data-piece="' + j + '">' +
         '<div class="piece__thumb"><img src="' + it.img + '" alt=""><span class="piece__num">' + (j + 1) + '</span></div>' +
@@ -395,28 +367,41 @@
 
     var sum = l.pins.reduce(function (a, p) { return a + ITEMS[p.item].price; }, 0);
     var disc = Math.round(sum * CONFIG.setDiscountPct / 100);
+    var count = l.pins.length === 1 && sec.kind === "shoes" ? "1 PAIR" : l.pins.length + (l.pins.length === 1 ? " PIECE" : " PIECES");
+    var progress = Math.round(((i + 1) / sec.looks.length) * 100);
+    var current = i + 1 < 10 ? "0" + (i + 1) : String(i + 1);
+    var total = sec.looks.length < 10 ? "0" + sec.looks.length : String(sec.looks.length);
     var foot = l.pins.length > 1
-      ? '<div class="panel__foot"><p class="lbl">Complete the look · save ' + CONFIG.setDiscountPct + '%</p>' +
-        '<p class="sum"><s>' + money(sum) + '</s><b>' + money(sum - disc) + '</b></p>' +
-        '<button class="btn btn--solid" id="add-look">Add all ' + l.pins.length + ' pieces</button></div>'
-      : '<div class="panel__foot"><p class="lbl">' + esc(l.note) + '</p></div>';
+      ? '<div class="panel__foot"><p class="lbl">Complete the look · save ' + CONFIG.setDiscountPct + '%</p><p class="sum"><s>' + money(sum) + '</s><b>' + money(sum - disc) + '</b></p></div>'
+      : '<div class="panel__foot"><p class="lbl">Pair total</p><p class="sum"><b>' + money(sum) + '</b></p></div>';
 
     panel.innerHTML =
-      '<div class="panel__head"><h2>' + esc(l.name) + '</h2><p>' + l.pins.length + (l.pins.length > 1 ? ' pieces' : ' pair') + ' · ' + esc(l.ar) + '</p></div>' +
-      (l.pins.length > 1 ? '<p class="panel__note">' + esc(l.note) + '</p>' : '') +
-      '<ol class="pieces">' + rows + '</ol>' + foot;
+      '<div class="look-sheet">' +
+        '<div class="sheet__main">' +
+          '<div class="sheet__title"><h2>' + esc(l.name) + '</h2><span>' + count + '</span></div>' +
+          '<p class="sheet__note">' + esc(l.note) + '</p>' +
+        '</div>' +
+        '<div class="sheet__controls">' +
+          '<button class="sheet__arrow" id="look-prev" aria-label="Previous look">‹</button>' +
+          '<button class="sheet__arrow" id="look-next" aria-label="Next look">›</button>' +
+          '<button class="sheet__plus" id="add-look" aria-label="Add ' + esc(l.name) + ' to bag">+</button>' +
+        '</div>' +
+        '<div class="sheet__progress" aria-label="Look ' + current + ' of ' + total + '"><span class="sheet__bar"><i style="width:' + progress + '%"></i></span><span class="sheet__step">' + current + ' / ' + total + '</span></div>' +
+      '</div>' +
+      '<div class="panel__details"><h3>Pieces in this look</h3><ol class="pieces">' + rows + '</ol>' + foot + '</div>';
 
+    $("#look-prev", panel).addEventListener("click", function () { if (stageState) stageState.select(i - 1); });
+    $("#look-next", panel).addEventListener("click", function () { if (stageState) stageState.select(i + 1); });
     $$(".size", panel).forEach(function (b) {
       b.addEventListener("click", function () {
         sizes[b.getAttribute("data-item")] = b.getAttribute("data-size");
         $$('.size[data-item="' + b.getAttribute("data-item") + '"]', panel).forEach(function (x) { x.classList.toggle("is-on", x === b); });
       });
     });
-    $$("[data-add]", panel).forEach(function (b) {
+    $$('[data-add]', panel).forEach(function (b) {
       b.addEventListener("click", function () { addToBag(b.getAttribute("data-add"), sizes[b.getAttribute("data-add")]); });
     });
-    var all = $("#add-look");
-    if (all) all.addEventListener("click", function () {
+    $("#add-look", panel).addEventListener("click", function () {
       l.pins.forEach(function (p) { addToBag(p.item, sizes[p.item]); });
     });
   }

@@ -1,5 +1,5 @@
 /* ============================================================
-   ÉLAN — DATA FILE  /  ملف البيانات
+   Eslam & Ahmed — DATA FILE  /  ملف البيانات
    ------------------------------------------------------------
    كل حاجة في الموقع بتتعدل من هنا: الأسعار، الصور، الأسماء.
    مش محتاج تلمس أي ملف تاني.
@@ -27,8 +27,8 @@
    ============================================================ */
 
 window.CONFIG = {
-  brand: "ÉLAN",
-  brandAr: "إيلان",
+  brand: "Eslam & Ahmed",
+  brandAr: "Eslam & Ahmed",
   currency: "EGP",
   whatsapp: "201003383081",
   setDiscountPct: 15,
@@ -114,8 +114,8 @@ window.SECTIONS = [
   {
     id: "women",
     title: "Women",
-    ar: "ملابس نسائي",
-    arShort: "نسائي",
+    ar: "حريمي",
+    arShort: "حريمي",
     gate: "model-06.webp",
     kind: "clothing",
     blurb: "Satin, tailoring and sunset tones — styled from first layer to last step.",
@@ -176,8 +176,8 @@ window.SECTIONS = [
   {
     id: "women-shoes",
     title: "Women's Shoes",
-    ar: "أحذية نسائي",
-    arShort: "أحذية نسائي",
+    ar: "أحذية حريمي",
+    arShort: "أحذية حريمي",
     gate: "model-03.webp",
     kind: "shoes",
     blurb: "Heels, boots and everyday flats — the last step of every look.",

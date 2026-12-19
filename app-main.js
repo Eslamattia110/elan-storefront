@@ -1,4 +1,4 @@
-/* ÉLAN — app.js */
+/* Eslam & Ahmed — app.js */
 (function () {
   "use strict";
 
@@ -164,7 +164,7 @@
       '<section class="how">' +
         '<h2>Three taps from look to bag.</h2>' +
         '<div class="how-grid">' +
-          '<div class="how-step"><span>01</span><h3>Pick a section</h3><p>رجالي، نسائي، أحذية رجالي، أحذية نسائي. كل قسم له رول لوحده.</p></div>' +
+          '<div class="how-step"><span>01</span><h3>Pick a section</h3><p>رجالي، حريمي، أحذية رجالي، أحذية حريمي. كل قسم له رول لوحده.</p></div>' +
           '<div class="how-step"><span>02</span><h3>Walk the runway</h3><p>اسحب الاستيج يمين وشمال. الرقم على الموديل بيفتح القطعة: اللون، الخامة، السعر، والمقاسات.</p></div>' +
           '<div class="how-step"><span>03</span><h3>Build your bag</h3><p>ضيف القطعة أو اللوك كله — اللوك الكامل عليه ١٥٪، والأوردر بيوصلك على واتساب.</p></div>' +
         '</div>' +
