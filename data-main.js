@@ -30,10 +30,12 @@ window.CONFIG = {
   brand: "Eslam & Ahmed",
   brandAr: "Eslam & Ahmed",
   currency: "EGP",
-  whatsapp: "201003383081",
+  whatsapp: "",
+  previewNote: "This is a preview store: orders are not being taken yet, and the products and prices here are samples.",
+  previewButton: "Preview store — orders not open yet",
   setDiscountPct: 15,
   freeDeliveryFrom: 1000,
-  announcement: "Free delivery from EGP 1,000 · 30-day returns · Complete a look and save 15%"
+  announcement: "Preview store · products and prices are samples · Complete a look and save 15%"
 };
 
 /* ---------- القطع / Pieces ---------- */
@@ -56,6 +58,13 @@ window.ITEMS = {
   "suede-bomber":        { name: "Suede Bomber Jacket", ar: "جاكيت شامواه", color: "Tan", material: "Suede", price: 3400, img: "piece-suede-bomber.webp", sizes: ["S", "M", "L", "XL"] },
   "tapered-denim":       { name: "Tapered Denim Jeans", ar: "جينز مستقيم", color: "Indigo", material: "Denim", price: 1350, img: "piece-tapered-denim.webp", sizes: ["30", "32", "34", "36"] },
   "runner-sneakers":     { name: "Runner Sneakers", ar: "سنيكرز رنر", color: "White", material: "Mesh", price: 1950, img: "piece-runner-sneakers.webp", sizes: ["39", "40", "41", "42", "43", "44"] },
+  "cream-overcoat":      { name: "Long Wool Overcoat", ar: "بالطو صوف طويل", color: "Cream", material: "Wool", price: 4450, img: "piece-cream-overcoat.webp", sizes: ["S", "M", "L", "XL"] },
+  "black-wide-trousers": { name: "Wide-Leg Black Trousers", ar: "بنطلون أسود واسع", color: "Black", material: "Wool", price: 1750, img: "piece-black-wide-trousers.webp", sizes: ["30", "32", "34", "36"] },
+  "cream-ribbed-knit":   { name: "Ribbed Crew Knit", ar: "بلوفر تريكو", color: "Cream", material: "Wool blend", price: 1350, img: "piece-cream-ribbed-knit.webp", sizes: ["S", "M", "L", "XL"] },
+  "stone-pleated-trousers": { name: "Pleated Wool Trousers", ar: "بنطلون صوف مطوي", color: "Stone", material: "Wool", price: 1850, img: "piece-stone-pleated-trousers.webp", sizes: ["30", "32", "34", "36"] },
+  "linen-camp-shirt":    { name: "Linen Camp Shirt", ar: "قميص كتان", color: "Sand", material: "Linen", price: 1050, img: "piece-linen-camp-shirt.webp", sizes: ["S", "M", "L", "XL"] },
+  "pleated-linen-trousers": { name: "Pleated Linen Trousers", ar: "بنطلون كتان مطوي", color: "Off-white", material: "Linen", price: 1250, img: "piece-pleated-linen-trousers.webp", sizes: ["30", "32", "34", "36"] },
+  "black-overshirt":     { name: "Cotton Overshirt", ar: "قميص خارجي قطن", color: "Black", material: "Cotton", price: 1450, img: "piece-black-overshirt.webp", sizes: ["S", "M", "L", "XL"] },
 
   /* --- womenswear --- */
   "satin-midi-skirt":    { name: "Satin Midi Slip Skirt", ar: "جيبة ساتان", color: "Black", material: "Satin", price: 1350, img: "piece-satin-midi-skirt.webp", sizes: ["XS", "S", "M", "L"] },
@@ -69,7 +78,9 @@ window.ITEMS = {
   "ribbed-knit-dress":   { name: "Ribbed Knit Midi Dress", ar: "فستان تريكو", color: "Oatmeal", material: "Wool blend", price: 1750, img: "piece-ribbed-knit-dress.webp", sizes: ["XS", "S", "M", "L"] },
   "leather-tote":        { name: "Leather Tote", ar: "شنطة جلد", color: "Tan", material: "Leather", price: 2200, img: "piece-leather-tote.webp", sizes: ["One size"] },
   "ballet-flats":        { name: "Leather Ballet Flats", ar: "باليرينا جلد", color: "Beige", material: "Leather", price: 1450, img: "piece-ballet-flats.webp", sizes: ["36", "37", "38", "39", "40", "41"] },
-  "leather-mules":       { name: "Leather Mules", ar: "مول جلد", color: "Cream", material: "Leather", price: 1650, img: "piece-leather-mules.webp", sizes: ["36", "37", "38", "39", "40", "41"] }
+  "leather-mules":       { name: "Leather Mules", ar: "مول جلد", color: "Cream", material: "Leather", price: 1650, img: "piece-leather-mules.webp", sizes: ["36", "37", "38", "39", "40", "41"] },
+  "chunky-cable-knit":   { name: "Cable-Knit Sweater", ar: "بلوفر تريكو مضفور", color: "Oatmeal", material: "Wool", price: 1650, img: "piece-chunky-cable-knit.webp", sizes: ["XS", "S", "M", "L"] },
+  "straight-leg-jeans":  { name: "Straight-Leg Jeans", ar: "جينز مستقيم", color: "Mid blue", material: "Denim", price: 1350, img: "piece-straight-leg-jeans.webp", sizes: ["XS", "S", "M", "L"] },
 };
 
 /* ---------- الأقسام الأربعة / The four sections ----------
@@ -140,6 +151,43 @@ window.SECTIONS = [
           { item: "tapered-denim", x: 50, y: 62 },
           { item: "chunky-sneakers", x: 50, y: 91 }
         ]
+      },
+      {
+        id: "winter-coat", name: "Winter Overcoat", ar: "بالطو الشتا", model: "men-g.webp",
+        note: "A long cream overcoat over black, down to the derby.",
+        pins: [
+          { item: "cream-overcoat", x: 50, y: 34 },
+          { item: "black-wide-trousers", x: 50, y: 66 },
+          { item: "derby-shoes", x: 50, y: 93 }
+        ]
+      },
+      {
+        id: "suede-season", name: "Suede Season", ar: "الشامواه", model: "men-h.webp",
+        note: "Tan suede over a cream knit, stone wool, boots.",
+        pins: [
+          { item: "suede-bomber", x: 50, y: 28 },
+          { item: "cream-ribbed-knit", x: 50, y: 36 },
+          { item: "stone-pleated-trousers", x: 50, y: 66 },
+          { item: "suede-ankle-boots", x: 50, y: 93 }
+        ]
+      },
+      {
+        id: "linen-camp", name: "Linen Camp", ar: "كتان الصيف", model: "men-i.webp",
+        note: "An open camp shirt, off-white linen, leather slides.",
+        pins: [
+          { item: "linen-camp-shirt", x: 50, y: 30 },
+          { item: "pleated-linen-trousers", x: 50, y: 66 },
+          { item: "slide-sandals", x: 50, y: 93 }
+        ]
+      },
+      {
+        id: "black-on-black", name: "Black on Black", ar: "أسود على أسود", model: "men-j.webp",
+        note: "An overshirt, wide trousers, white runners to break it.",
+        pins: [
+          { item: "black-overshirt", x: 50, y: 30 },
+          { item: "black-wide-trousers", x: 50, y: 66 },
+          { item: "runner-sneakers", x: 50, y: 93 }
+        ]
       }
     ]
   },
@@ -204,6 +252,15 @@ window.SECTIONS = [
           { item: "linen-shirt", x: 50, y: 28 },
           { item: "linen-trousers", x: 50, y: 62 },
           { item: "ballet-flats", x: 50, y: 91 }
+        ]
+      },
+      {
+        id: "cable-knit", name: "Cable Knit", ar: "تريكو مضفور", model: "women-i.webp",
+        note: "Oatmeal cable knit, straight denim, white sneakers.",
+        pins: [
+          { item: "chunky-cable-knit", x: 50, y: 30 },
+          { item: "straight-leg-jeans", x: 50, y: 66 },
+          { item: "chunky-sneakers", x: 50, y: 93 }
         ]
       }
     ]

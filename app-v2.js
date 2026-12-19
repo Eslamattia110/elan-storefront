@@ -93,8 +93,8 @@
       (t.discount ? '<div class="disc"><span>Complete-look discount</span><span>− ' + money(t.discount) + '</span></div>' : '') +
       '<div class="tot"><span>Total</span><span>' + money(t.total) + '</span></div>' +
       '</div>' +
-      '<p class="bag-note">' + (t.total >= CONFIG.freeDeliveryFrom ? "Free delivery on this order." : "Delivery is free from " + money(CONFIG.freeDeliveryFrom) + ".") + ' Cash on delivery. Your order opens in WhatsApp so you can send it with your address.</p>' +
-      '<button class="btn btn--solid" id="send-order" style="margin-top:14px">Send order on WhatsApp</button>';
+      '<p class="bag-note">' + (t.total >= CONFIG.freeDeliveryFrom ? "Free delivery on this order." : "Delivery is free from " + money(CONFIG.freeDeliveryFrom) + ".") + ' ' + esc(CONFIG.previewNote) + '</p>' +
+      '<button class="btn btn--solid" id="send-order" type="button" aria-disabled="true" style="margin-top:14px;opacity:.55;cursor:default">' + esc(CONFIG.previewButton) + '</button>';
     body.innerHTML = html;
     $("#send-order").addEventListener("click", sendOrder);
     $$("[data-remove]", body).forEach(function (b) {
@@ -102,21 +102,7 @@
     });
   }
   function sendOrder() {
-    var t = bagTotals();
-    var lines = ["طلب جديد من " + CONFIG.brand, ""];
-    bag.forEach(function (b) {
-      var it = ITEMS[b.item];
-      lines.push(b.qty + "× " + it.name + " (" + b.size + ") — " + money(it.price * b.qty));
-    });
-    lines.push("");
-    if (t.discount) lines.push("خصم اللوك الكامل: − " + money(t.discount));
-    lines.push("الإجمالي: " + money(t.total));
-    lines.push("");
-    lines.push("الاسم:");
-    lines.push("العنوان:");
-    lines.push("التليفون:");
-    var url = "https://wa.me/" + CONFIG.whatsapp + "?text=" + encodeURIComponent(lines.join("\n"));
-    window.open(url, "_blank");
+    toast(CONFIG.previewNote);
   }
   $("#open-bag").addEventListener("click", function () {
     renderBag();
@@ -137,7 +123,8 @@
     $("#foot-nav").innerHTML = SECTIONS.map(function (s) {
       return '<a href="#/' + s.id + '">' + esc(s.title) + ' — ' + esc(s.ar) + '</a>';
     }).join("");
-    $("#foot-wa").href = "https://wa.me/" + CONFIG.whatsapp;
+    var fw = $("#foot-wa");
+    if (fw) { fw.removeAttribute("href"); fw.textContent = CONFIG.previewButton; }
     paintCount();
   }
 
